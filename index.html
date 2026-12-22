@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookflix du CDI</title>
+<meta name="claude:search" content="Plateforme de lecture d'un CDI de collège, présentée comme un service de streaming. On fait défiler plus de 800 titres par rayon, on cherche, on ouvre une fiche avec la cote, on se fait une pile à lire et un hibou libraire propose trois livres. Un pélican à vélo et un oiseau messager par genre l'illustrent, sur fond corail.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Gasoek+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1024);--ink:light-dark(#24122f,#fff3ea);--soft:light-dark(#ffeccb,#35203f);--dim:light-dark(#66506f,#cdb9d4);--line:light-dark(#e6d9ea,#4a3059);--hero:#ff6b52;--dk:#24122f;--sun:#ffd15c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,.logo{font-family:"Gasoek One",Impact,sans-serif;font-weight:400}h2{font-size:25px;line-height:1.15}h3{font-size:18px;line-height:1.25}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+button,input,select{font:inherit;color:inherit}button,.bt{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:9px 16px;background:var(--soft);font-weight:700;color:inherit;text-decoration:none;display:inline-block}
+.p{background:var(--dk);color:#fff}.s{background:var(--sun);color:var(--dk)}:focus-visible{outline:3px solid #7a4bff;outline-offset:2px}
+input,select{min-height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;width:100%}
+label{font-weight:700;display:grid;gap:5px}.note{color:var(--dim);font-size:14px}.acts{display:flex;gap:10px;flex-wrap:wrap}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+header{background:linear-gradient(#ff6b52,#ff8a5c 62%,#ffb067);color:var(--dk);position:relative;overflow:hidden;padding-bottom:30px}
+nav{display:flex;align-items:center;gap:8px;padding-block:12px;flex-wrap:wrap;position:relative;z-index:2}.logo{font-size:28px;margin-right:auto;color:inherit;text-decoration:none}
+nav .bt{background:#24122f1c}nav .bt[aria-current]{background:var(--dk);color:#fff}
+.hero{position:relative;min-height:clamp(400px,46vw,500px);padding-block:14px 10px;z-index:1}.hero h1{font-size:clamp(33px,5.6vw,52px);line-height:1.05;max-width:12em}.hero p{max-width:34em;margin-block:12px 18px;font-size:17px}
+.ciel{position:absolute;inset:0;width:100%;height:100%}.vol{animation:vo 16s ease-in-out infinite alternate}@keyframes vo{to{transform:translate(46px,-16px)}}
+.pel{width:440px;height:360px;background:url(pelican.webp) 0 0/7040px 360px;animation:pe 1.14s steps(16) infinite}@keyframes pe{to{background-position-x:-7040px}}
+.route{position:absolute;inset:auto 0 0;height:30px;background:var(--dk)}.route::after{content:"";position:absolute;inset:13px -80px auto 0;height:4px;background:repeating-linear-gradient(90deg,#ffd9a8 0 34px,transparent 34px 80px);animation:ro .55s linear infinite}@keyframes ro{to{transform:translateX(-80px)}}
+#hp{position:absolute;right:max(1vw,calc(50vw - 620px));bottom:15px;transform-origin:100% 100%}
+@media(max-width:900px){#hp{transform:scale(.68)}}@media(max-width:600px){.logo{width:100%}nav{gap:6px}nav .bt{padding-inline:10px;font-size:15px}.hero{padding-bottom:200px}#hp{transform:scale(.6);right:4px}.ciel{display:none}}
+</style>
+<header><svg class="ciel" viewBox="0 0 1200 560" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle class="so" cx="930" cy="250" r="170" fill="#ffd15c"/><g class="vol" fill="none" stroke="#24122f" stroke-width="5" stroke-linecap="round" id="vol"></g></svg>
+<div class="in"><nav aria-label="Principal"><a class="logo" href="#rayons">Bookflix</a><a class="bt" href="#rayons">Rayons</a><a class="bt" href="#biblibot">Biblibot</a><a class="bt" href="#pile">Ma pile (<span id="np">0</span>)</a><a class="bt" href="#messagers">Messagers</a></nav></div>
+<div class="hero" id="hero"><div class="in"><h1>Quel livre te portera le plus loin&nbsp;?</h1><p><span id="nb">Plus de 800</span> titres t'attendent au CDI. Choisis un rayon, suis son oiseau, et viens chercher ton livre.</p><div class="acts"><button class="p" id="rnd">Surprends-moi</button><button class="s" id="film">Voir la bande-annonce</button></div></div></div>
+<div class="pel" id="hp" role="img" aria-label="Un pélican en casquette livre des livres à vélo"></div><div class="route"></div></header>
+<style>
+main{min-height:60vh;padding-block:22px 40px}.tools{display:grid;gap:12px;margin-bottom:8px}
+.gen{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;scrollbar-width:thin}.gen button{flex:none;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px}.gen svg{width:40px;height:40px}.gen [aria-pressed=true]{background:var(--dk);color:#fff;outline:2px solid var(--hero)}
+.ray{padding-block:16px}.rt{display:flex;align-items:center;gap:10px}.rt>svg{width:62px;height:62px;flex:none}.rt>div{margin-right:auto}.rt button{white-space:nowrap;flex:none}.ar{width:44px;padding:0;font-size:20px;flex:none}
+@media(max-width:600px){.rt .ar{display:none}}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:12px 4px;scrollbar-width:thin}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:20px 14px;padding-block:14px}
+.bk{background:none;padding:0;text-align:left;border-radius:6px;display:block;min-height:0}.row .bk{flex:0 0 clamp(136px,17vw,178px);scroll-snap-align:start}.bk .cov{transition:transform .18s}.bk:hover .cov{transform:translateY(-5px) rotate(-1deg)}
+.cov{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;container-type:inline-size;color:#fff;display:block}.cov svg{position:absolute;inset:0;width:100%;height:100%}.cov::after{content:"";position:absolute;inset:0 auto 0 0;width:5%;background:#0003}
+.cov b{position:absolute;inset:6% 7% auto 10%;font-size:11.5cqw;line-height:1.08;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.cov.l b{font-size:9.2cqw;-webkit-line-clamp:6}
+.cov i{position:absolute;inset:auto 7% 4% 10%;font:700 7.4cqw/1.15 "Familjen Grotesk",sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.new{position:absolute;right:0;bottom:17%;background:var(--sun);color:var(--dk);font-size:14px;padding:2px 8px;border-radius:6px 0 0 6px;font-weight:700}
+.empty{background:var(--soft);border-radius:12px;padding:26px;margin-block:18px}.more{margin-top:8px}
+</style>
+<main class="in"><div class="tools" id="tools"><label for="q">Chercher un titre, un auteur ou une cote<input id="q" type="search" placeholder="Harry Potter, Zola, R ROW" autocomplete="off"></label><div class="gen" id="gen" role="group" aria-label="Rayons"></div></div><div id="view" aria-live="polite"><p class="empty">Les oiseaux apportent les livres…</p></div></main>
+<style>
+.bib{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:28px;align-items:start;padding-block:10px}.bib>svg{width:100%;height:auto}.bul{background:var(--soft);border-radius:18px;padding:20px;margin-bottom:14px;font-size:18px}.ch{display:flex;flex-wrap:wrap;gap:9px;margin-block:10px 18px}.ch button{border:2px solid var(--line);background:var(--bg)}.ch [aria-pressed=true]{background:var(--dk);color:#fff;border-color:var(--hero)}
+@media(max-width:600px){.bib{grid-template-columns:minmax(0,1fr);gap:8px}.bib>svg{width:116px}}
+.mes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;margin-block:18px 30px}.mes article{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:start}.mes svg{width:84px;height:84px}
+.his{background:var(--sun);color:var(--dk);border-radius:18px;padding:clamp(18px,4vw,36px);margin-block:20px}.his ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px}.his b{display:block;font:400 26px/1.1 "Gasoek One",Impact,sans-serif;margin-bottom:4px}
+.at{list-style:none;padding:0;margin:14px 0}.at li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 104px;gap:8px;padding-block:8px;border-bottom:1px solid var(--line)}.at .off input{opacity:.5;text-decoration:line-through}.at button{padding-inline:6px}.nf{background:var(--soft);border-radius:12px;padding:18px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:end;margin-block:18px}
+@media(max-width:480px){.at li{grid-template-columns:44px 44px minmax(0,1fr)}.at label{grid-column:1/-1}}
+footer{background:var(--dk);color:#fff3ea;padding-block:26px}footer a{color:inherit}
+dialog{border:0;border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(700px,calc(100vw - 24px));max-height:92vh}dialog::backdrop{background:#1b1024cc}.fi{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:22px;padding:22px}.fi p{margin-top:10px}.fi .acts{margin-top:16px}.cote{display:inline-block;background:var(--sun);color:var(--dk);border-radius:8px;padding:4px 12px;font-weight:700;font-size:20px}
+@media(max-width:560px){.fi{grid-template-columns:minmax(0,1fr);gap:14px}.fi .cov{width:140px}}video{display:block;width:100%;background:#000}
+.liv{position:fixed;left:0;bottom:0;z-index:9;pointer-events:none;animation:li 3.4s linear forwards}.liv .pel{transform:scale(.42);transform-origin:0 100%}.liv span{position:absolute;left:150px;bottom:150px;background:var(--dk);color:#fff;padding:7px 14px;border-radius:12px;font-weight:700;white-space:nowrap}@keyframes li{from{transform:translateX(-260px)}to{transform:translateX(105vw)}}
+@media (prefers-reduced-motion:reduce){.liv{left:12px}}
+</style>
+<footer><div class="in"><p>Un livre te tente ? Note sa cote et viens au CDI. Ta pile reste sur ton appareil : ni compte, ni nom.</p><p style="margin-top:8px"><a href="https://0920902f.esidoc.fr/" target="_blank" rel="noopener">Vérifier la disponibilité sur e-sidoc</a></p></div></footer>
+<dialog id="dlg" aria-label="Fiche du livre"></dialog>
+<template id="hibou"><svg aria-hidden="true" viewBox="0 0 90 106" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="hb-belly" cx="50%" cy="55%" r="55%"><stop offset="0%" stop-color="#fff8e6"/><stop offset="100%" stop-color="#f0dcb8"/></radialGradient>
+      <radialGradient id="hb-body" cx="40%" cy="35%" r="75%"><stop offset="0%" stop-color="#d8a574"/><stop offset="55%" stop-color="#b07a4a"/><stop offset="100%" stop-color="#7a4d28"/></radialGradient>
+      <radialGradient id="hb-eye" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fffdf6"/><stop offset="100%" stop-color="#e8dcc4"/></radialGradient>
+    </defs>
+    <path d="M22 22 Q 16 4, 28 14 Q 30 20, 24 22 Z" fill="url(#hb-body)" stroke="#3a2520" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M68 22 Q 74 4, 62 14 Q 60 20, 66 22 Z" fill="url(#hb-body)" stroke="#3a2520" stroke-width="1.8" stroke-linejoin="round"/>
+    <ellipse cx="45" cy="58" rx="34" ry="38" fill="url(#hb-body)" stroke="#3a2520" stroke-width="2.2"/>
+    <path d="M16 42 Q 22 38, 28 42 Q 34 38, 40 42 Q 46 38, 52 42 Q 58 38, 64 42 Q 70 38, 74 42" fill="none" stroke="#3a2520" stroke-width="1" opacity=".4"/>
+    <path d="M14 50 Q 22 46, 30 50 Q 38 46, 46 50 Q 54 46, 62 50 Q 70 46, 76 50" fill="none" stroke="#3a2520" stroke-width="1" opacity=".35"/>
+    <path d="M22 60 Q 22 52, 30 50 Q 38 48, 45 56 Q 52 48, 60 50 Q 68 52, 68 60 Q 68 86, 45 96 Q 22 86, 22 60 Z" fill="url(#hb-belly)" stroke="#3a2520" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M32 68 Q 35 71, 38 68 M42 74 Q 45 77, 48 74 M52 68 Q 55 71, 58 68 M37 80 Q 40 83, 43 80 M47 80 Q 50 83, 53 80" fill="none" stroke="#3a2520" stroke-width=".9" opacity=".55" stroke-linecap="round"/>
+    <ellipse cx="30" cy="45" rx="14" ry="15" fill="url(#hb-eye)" stroke="#3a2520" stroke-width="2"/>
+    <ellipse cx="60" cy="45" rx="14" ry="15" fill="url(#hb-eye)" stroke="#3a2520" stroke-width="2"/>
+    <circle cx="30" cy="46" r="9" fill="#1a0f08"/><circle cx="60" cy="46" r="9" fill="#1a0f08"/>
+    <circle cx="30" cy="46" r="7" fill="#5e2f10"/><circle cx="60" cy="46" r="7" fill="#5e2f10"/>
+    <circle cx="30" cy="47" r="4" fill="#1a0f08"/><circle cx="60" cy="47" r="4" fill="#1a0f08"/>
+    <circle cx="33" cy="43" r="2.4" fill="#fff"/><circle cx="63" cy="43" r="2.4" fill="#fff"/>
+    <circle cx="28" cy="49" r="1" fill="#fff" opacity=".85"/><circle cx="58" cy="49" r="1" fill="#fff" opacity=".85"/>
+    <path d="M19 42 Q 17 40, 16 42 M21 38 Q 20 36, 22 36 M41 42 Q 43 40, 44 42 M39 38 Q 40 36, 38 36" stroke="#3a2520" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M71 42 Q 73 40, 74 42 M69 38 Q 70 36, 68 36 M49 42 Q 47 40, 46 42 M51 38 Q 50 36, 52 36" stroke="#3a2520" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <path d="M20 32 Q 30 28, 40 33" stroke="#3a2520" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M50 33 Q 60 28, 70 32" stroke="#3a2520" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="18" cy="60" rx="6" ry="4" fill="#f5a3a3" opacity=".75"/>
+    <ellipse cx="72" cy="60" rx="6" ry="4" fill="#f5a3a3" opacity=".75"/>
+    <path d="M45 56 Q 41 56, 41 60 Q 41 64, 45 67 Q 49 64, 49 60 Q 49 56, 45 56 Z" fill="#f2a93c" stroke="#3a2520" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M43 59 Q 45 60, 47 59" stroke="#3a2520" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <path d="M12 58 Q 8 76, 22 90 Q 26 88, 26 80 Q 22 70, 18 58 Q 14 56, 12 58 Z" fill="url(#hb-body)" stroke="#3a2520" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M78 58 Q 82 76, 68 90 Q 64 88, 64 80 Q 68 70, 72 58 Q 76 56, 78 58 Z" fill="url(#hb-body)" stroke="#3a2520" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M16 68 Q 20 74, 24 80 M14 76 Q 18 82, 23 86" stroke="#3a2520" stroke-width=".8" fill="none" opacity=".5"/>
+    <path d="M74 68 Q 70 74, 66 80 M76 76 Q 72 82, 67 86" stroke="#3a2520" stroke-width=".8" fill="none" opacity=".5"/>
+    <g stroke="#3a2520" stroke-width="1.6" stroke-linecap="round" fill="#f2a93c">
+      <path d="M36 96 L36 100 M32 100 L40 100 M36 100 L33 102 M36 100 L36 102 M36 100 L39 102"/>
+      <path d="M54 96 L54 100 M50 100 L58 100 M54 100 L51 102 M54 100 L54 102 M54 100 L57 102"/>
+    </g>
+    <g transform="translate(45 90)">
+      <path d="M-10 0 L0 -2 L10 0 L10 6 L0 8 L-10 6 Z" fill="#f5ecdc" stroke="#3a2520" stroke-width="1.4" stroke-linejoin="round"/>
+      <line x1="0" y1="-2" x2="0" y2="8" stroke="#3a2520" stroke-width="1"/>
+      <line x1="-7" y1="1" x2="-2" y2="1.5" stroke="#3a2520" stroke-width=".5"/>
+      <line x1="-7" y1="3.5" x2="-2" y2="4" stroke="#3a2520" stroke-width=".5"/>
+      <line x1="2" y1="1.5" x2="7" y2="1" stroke="#3a2520" stroke-width=".5"/>
+      <line x1="2" y1="4" x2="7" y2="3.5" stroke="#3a2520" stroke-width=".5"/>
+    </g>
+  </svg></template>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const BOT='https://biblibot-omega.vercel.app';
+/* ---- Les oiseaux : un par rayon ---- */
+const oeil=(x,y,c='#1b1020')=>`<circle cx="${x}" cy="${y}" r="3.400" fill="#fff"/><circle cx="${x+.8}" cy="${y}" r="2.100" fill="${c}"/>`,pat=(c,y=74)=>`<path d="M44 ${y}v14m-5 0h11M56 ${y}v14m-5 0h11" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const court=(o)=>`${o.av||''}<path d="${o.q||'M28 58 5 68 9 76 32 70z'}" fill="${o.a}"/>${pat(o.p||'#e08a2c')}<path d="${o.b||'M82 34 98 40 82 46z'}" fill="${o.bc||'#f2a93c'}"/><path d="M22 60C22 42 44 40 56 40 56 26 66 18 76 20 88 22 90 36 84 46 84 68 64 80 46 78 30 77 22 70 22 60z" fill="${o.c}"/><path d="M50 77C68 77 82 66 84 48 78 58 66 62 58 60 60 68 56 74 50 77z" fill="${o.v}"/><path d="M28 56C42 46 60 50 64 56 60 70 40 72 28 56z" fill="${o.a}"/>${oeil(76,33)}${o.x||''}`;
+const long=(o)=>`${pat(o.p,70)}<path d="M8 58C24 40 54 42 66 54 66 74 34 80 20 70z" fill="${o.c}"/><path d="M58 62C76 58 58 40 66 24" stroke="${o.n||o.c}" stroke-width="${o.w||9}" fill="none" stroke-linecap="round"/><path d="${o.b}" fill="${o.bc}"/><circle cx="69" cy="21" r="9" fill="${o.t||o.c}"/><path d="M4 60C20 48 42 50 50 58 40 70 18 72 4 60z" fill="${o.a}"/>${oeil(71,20)}${o.x||''}`;
+const O={
+aventure:court({c:'#fff',a:'#3b3f55',v:'#dfe3ea',b:'M82 32C94 32 100 38 97 47 92 42 86 44 82 44z',bc:'#ffb0a0',av:'<path d="M50 48C36 30 16 14 2 12 12 32 28 52 48 58z" fill="#3b3f55"/>'}),
+enquete:court({c:'#2b2d42',a:'#15162a',v:'#444866',p:'#15162a',b:'M82 30 100 40 82 48z',bc:'#0e0f1f',x:'<circle cx="76" cy="33" r="8" fill="none" stroke="#ffd15c" stroke-width="2.500"/><path d="M78 41q4 14-4 22" stroke="#ffd15c" stroke-width="1.500" fill="none"/>'}),
+fantastique:court({c:'#6a5a86',a:'#3d3158',v:'#a898c4',p:'#3d3158',b:'M83 36 92 39 83 43z',bc:'#c8f560',q:'M30 58 2 62 6 80 34 70z',x:'<circle cx="76" cy="33" r="6.500" fill="#c8f560"/><circle cx="77" cy="33" r="3.500" fill="#1b1020"/><path d="M34 46l4 4m6-6 4 4m-22 6 4 4" stroke="#c4b6de" stroke-width="2"/>'}),
+fantasy:court({c:'#ff7a2f',a:'#d8323c',v:'#ffd15c',q:'M30 58C10 50 4 66 0 88 8 78 12 82 12 94 20 80 26 82 36 70z',x:'<path d="M72 20C66 8 70 4 64 0 76 2 78 10 80 20zM80 20C80 10 86 8 86 2 92 10 88 18 86 24z" fill="#ffd15c"/>'}),
+sf:`<path d="M50 52C34 30 14 22 0 24 16 34 26 52 44 64zM54 56C60 74 52 90 44 98 66 92 76 76 70 56z" fill="#1d3d63"/><path d="M12 70 34 56C48 44 70 36 84 38 92 40 90 50 82 54 66 64 48 66 34 64L18 80z" fill="#2b5b8f"/><path d="M80 44 96 46 82 52z" fill="#15162a"/><path d="M64 60C74 58 84 54 84 48 76 52 68 54 62 54z" fill="#bfe9ff"/>${oeil(80,44)}`,
+animaux:long({c:'#fff',a:'#1b1020',p:'#e4432e',b:'M76 18 100 30 76 27z',bc:'#e4432e'}),
+histoire:court({c:'#7a4a26',a:'#4f2d14',v:'#a06a3a',b:'M82 28C96 28 100 38 94 48 92 40 86 42 82 42z',bc:'#ffc23c',p:'#ffc23c',x:'<path d="M58 38C58 26 66 18 76 20 86 22 90 32 86 42 78 48 66 46 58 38z" fill="#fffaf2"/><path d="M69 27l12 3" stroke="#4f2d14" stroke-width="2.500"/>'+oeil(77,33)}),
+romance:court({c:'#3fae5a',a:'#1f7f45',v:'#a6d86a',b:'M83 30C94 30 96 40 89 46 88 40 84 42 82 42z',bc:'#ff6b52',x:'<path d="M66 22C74 16 88 20 87 34 80 38 70 34 66 22z" fill="#ff7a6a"/>'+oeil(78,31)+'<path d="M28 34c-12-9-5-19 2-13 7-6 14 4 2 13l-2 2z" fill="#ff4d6d"/>'}),
+classique:long({c:'#fff',a:'#e6e2ee',p:'#2b2d42',w:11,b:'M75 17 92 26 76 28z',bc:'#ff8a3c',x:'<path d="M74 16 82 21 75 25z" fill="#1b1020"/>'}),
+reel:court({c:'#24407a',a:'#16294f',v:'#fff3e2',p:'#16294f',b:'M83 33 95 37 83 42z',bc:'#15162a',q:'M30 56 0 60 22 66 2 82 38 70z',x:'<path d="M72 40C78 36 84 38 86 42 82 50 74 48 72 40z" fill="#d8503a"/>'}),
+humour:court({c:'#e63946',a:'#2a7de1',v:'#ffcf4a',b:'M81 24C98 24 100 40 90 52 88 42 84 44 80 44z',bc:'#24122f',q:'M30 60 2 86 12 90 38 72z',x:'<path d="M68 24C76 20 84 26 82 38 74 42 66 36 68 24z" fill="#fff"/>'+oeil(76,31)}),
+conte:long({c:'#e9e4dc',a:'#b9ab98',p:'#ff8a3c',w:12,b:'M75 16 94 25 76 29z',bc:'#ff8a3c',x:'<path d="M60 22C58 8 82 6 80 20 74 14 66 14 60 22zM62 28q8 8 14 2" fill="#5a86d8" stroke="#5a86d8" stroke-width="2"/>'}),
+theatre:court({c:'#1f63b5',a:'#0f8a7a',v:'#2f8fe0',av:[-38,-14,10,34].map(r=>`<g transform="rotate(${r} 38 66)"><ellipse cx="38" cy="38" rx="11" ry="28" fill="#1b9a6c"/><circle cx="38" cy="21" r="7" fill="#ffd15c"/><circle cx="38" cy="21" r="4" fill="#24407a"/></g>`).join(''),x:'<path d="M74 20 70 6M77 20 78 5M80 21 86 8" stroke="#1f63b5" stroke-width="2"/><circle cx="70" cy="6" r="2.500" fill="#ffd15c"/><circle cx="78" cy="5" r="2.500" fill="#ffd15c"/><circle cx="86" cy="8" r="2.500" fill="#ffd15c"/>'}),
+poesie:court({c:'#b08058',a:'#85563a',v:'#f0dcc0',b:'M82 28 96 24 84 38zM83 38 94 44 82 44z',bc:'#5a3a2a',x:'<path d="M92 16v-12l7-2v11" stroke="#d6336c" stroke-width="2.500" fill="none"/><circle cx="90" cy="16" r="3" fill="#d6336c"/><circle cx="97" cy="13" r="3" fill="#d6336c"/>'}),
+manga:long({c:'#fff',n:'#1b1020',a:'#e8e4ea',p:'#1b1020',b:'M76 19 98 22 76 26z',bc:'#8a8f6a',t:'#fff',x:'<path d="M62 16C66 10 74 10 77 15z" fill="#e4002b"/><path d="M8 60 0 72 18 68z" fill="#1b1020"/>'}),
+bd:court({c:'#d9a58c',a:'#8a5a4a',v:'#f0cdb8',b:'M83 32 96 37 83 42z',bc:'#24122f',x:'<path d="M40 52l16-2 2 7-16 4z" fill="#3aa0ff"/><path d="M44 52v8m5-9v8m5-8v7" stroke="#0d3f7a" stroke-width="1.500"/><path d="M80 40l-6 10" stroke="#24122f" stroke-width="4" stroke-linecap="round"/>'}),
+doc:court({c:'#8d9bb5',a:'#6a7893',v:'#a7b6cc',b:'M83 33 94 38 83 42z',bc:'#4a4458',p:'#e4572e',x:'<path d="M60 44C66 40 76 42 82 48 78 56 66 56 60 44z" fill="#4fae8c"/><path d="M30 62l10 6M34 57l14 9" stroke="#3d475c" stroke-width="3"/><rect x="51" y="78" width="11" height="8" rx="2" fill="#ffd15c" stroke="#24122f" stroke-width="1.500"/>'}),
+roman:court({c:'#b98a5e',a:'#7a4d2c',v:'#ead9c4',bc:'#4a3a30',b:'M83 32 93 37 83 42z'}),
+album:court({c:'#8a6a4a',a:'#6b4e34',v:'#ff7a45',bc:'#4a3a30',b:'M83 33 93 37 83 41z',x:'<path d="M70 38C78 30 86 34 85 46 78 58 68 56 70 38z" fill="#ff7a45"/>'+oeil(77,31)})};
+const oi=k=>`<svg viewBox="-8 -8 116 116" aria-hidden="true"><circle cx="50" cy="50" r="56" fill="#a9dff0"/>${O[k]||O.roman}</svg>`;
+/* ---- Rayons : [nom, oiseau, ce qu'on en dit, couleurs, où le trouver] ---- */
+const LIT='secteur Littérature (800)',CAN='rayonnage près du canapé';
+const G={
+aventure:['Aventure','L\'albatros','Il plane des heures au-dessus des océans, presque sans battre des ailes.',['#0077a3','#0a5a78','#12806f'],LIT],
+fantasy:['Fantasy et merveilleux','Le phénix','Celui-là n\'existe que dans les récits : il renaît de ses cendres.',['#5b2a86','#8a2f6b','#3a3a9a'],LIT],
+sf:['Science-fiction et dystopie','Le martinet','Il peut voler des mois entiers sans jamais se poser.',['#12355b','#0e4a55','#3a2a6b'],LIT],
+enquete:['Enquête','Le corbeau','Curieux et malin, il sait résoudre des problèmes en plusieurs étapes.',['#24324a','#3a2440','#1d3f45'],LIT],
+fantastique:['Fantastique et frisson','L\'engoulevent','Il ne sort qu\'à la tombée du jour, et on l\'entend bien avant de le voir.',['#352a5e','#4a1f3f','#1f3a3a'],LIT],
+histoire:['Mythes et récits historiques','L\'aigle','L\'oiseau de Zeus, puis l\'emblème des légions romaines.',['#a63d2f','#8a5a14','#6b2f45'],LIT],
+manga:['Mangas','La grue du Japon','Une légende promet un vœu à qui plie mille grues en papier.',['#111','#c4122f','#1f2a5a'],CAN],
+bd:['BD et romans graphiques','Le geai','Il imite les cris des autres oiseaux, comme on fait des bulles.',['#d1481f','#1f6fb0','#8a2f6b'],CAN+' (romans graphiques : '+LIT+')'],
+reel:['Littératures du réel','L\'hirondelle','Elle traverse les continents et revient raconter la saison.',['#2f5d62','#7a4a1f','#4a3f7a'],LIT],
+humour:['Humour','Le perroquet','Il répète tout, surtout ce qu\'il ne faudrait pas.',['#b8323c','#0f7a55','#a8590c'],LIT],
+animaux:['Romans animaliers','La cigogne','Elle voyage jusqu\'en Afrique et retrouve souvent le même nid.',['#0f6b57','#4a6b1f','#7a4a26'],LIT],
+romance:['Romances','L\'inséparable','Son nom dit tout : il vit collé à son partenaire.',['#c42a60','#8f3a8a','#b8443a'],LIT],
+classique:['Classiques','Le cygne','Avec l\'oie, il a prêté ses plumes aux écrivains pendant des siècles.',['#7b2d26','#4a2a4f','#5a4a1f'],LIT],
+conte:['Contes et légendes','L\'oie','Perrault a publié ses contes sous le nom de Ma mère l\'Oye.',['#3f5fb0','#8a3f2f','#2f6b4a'],LIT],
+theatre:['Théâtre','Le paon','Il n\'entre jamais en scène sans son costume.',['#0f6a7a','#8a1f3a','#3a3f8f'],LIT],
+poesie:['Poésie','Le rossignol','Il chante même la nuit, et les poètes lui en ont volé des vers.',['#a8386b','#5a3f8f','#2f6b6b'],LIT],
+doc:['Documentaires','Le pigeon voyageur','Le premier réseau d\'information à plumes : il rentre toujours chez lui.',['#3f4f6b','#2f6b5a','#7a4a3a'],'rayonnage documentaire, par numéro de cote'],
+album:['Albums','Le rouge-gorge','Petit, coloré, et pas du tout timide.',['#b5472a','#2f6b6b','#6b4a8a'],'emplacement à demander au CDI'],
+roman:['Autres romans','Le moineau','On le croit banal, et puis on le regarde mieux.',['#7a4d2c','#3f5a6b','#6b3f5a'],LIT]};
+/* ---- Motifs de couverture ---- */
+const M={aventure:'<path d="M58 88v56H28z" fill="#fff"/><path d="M63 96v48h26z" fill="#ffd15c"/><path d="M22 148h76l-12 16H36z" fill="#4a1c12"/><path d="M-20 168q10-8 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#7fd8f0" stroke-width="7"/>',
+fantasy:'<circle cx="68" cy="112" r="24" fill="#ffd15c"/><path d="M0 170 30 105 52 145 76 98 120 166H0z" fill="#b98af0"/><path d="M22 166V138l6-10 6 10v12h9v-20l6-10 6 10v36z" fill="#24103a"/>',
+sf:'<circle cx="62" cy="122" r="29" fill="#2ec4d6"/><path d="M62 93a29 29 0 0 1 0 58 40 40 0 0 0 0-58" fill="#0a2240" opacity=".4"/><ellipse cx="62" cy="122" rx="50" ry="10" fill="none" stroke="#ff6b52" stroke-width="5" transform="rotate(-18 62 122)"/>',
+enquete:'<path d="m76 138 24 26" stroke="#f4b942" stroke-width="12" stroke-linecap="round"/><circle cx="57" cy="118" r="27" fill="#e8f1ff" stroke="#f4b942" stroke-width="7"/><path d="M46 128q11-30 22 0M51 130q6-17 12 0" fill="none" stroke="#24324a" stroke-width="3"/>',
+fantastique:'<circle cx="82" cy="104" r="17" fill="#c8f560"/><path d="M28 180v-48l14-20 14 20v10h18v-18l10-14 10 14v56z" fill="#0e081f"/><path d="M38 134h8v11h-8zM80 138h8v11h-8z" fill="#c8f560"/>',
+histoire:'<path d="M20 108 60 86l40 22z" fill="#fff1d6"/><path d="M26 112h11v44H26zM48 112h11v44H48zM70 112h11v44H70zM88 112h8v44h-8z" fill="#f2c57c"/><path d="M16 158h88v8H16zM8 168h104v12H8z" fill="#fff1d6"/>',
+manga:'<path d="M60 86V60M81 95 105 76M90 118l40-6M82 143l26 22M38 143 12 165M30 118l-40-6M39 95 15 76" stroke="#fff" stroke-width="6"/><circle cx="60" cy="119" r="24" fill="#ff3d5a"/>',
+bd:'<path d="M10 92h54l-8 36H10z" fill="#ffd15c"/><path d="M70 92h40v36H62z" fill="#fff"/><path d="M10 134h100v34H10z" fill="#24122f"/><path d="M40 142h40v14H64l-8 7v-7H40z" fill="#fff"/>',
+reel:'<path d="M22 100h70v52H46l-14 14v-14H22z" fill="#fff3d6"/><path d="M34 115h46M34 126h46M34 137h28" stroke="#2f5d62" stroke-width="5"/>',
+humour:'<circle cx="60" cy="126" r="32" fill="#ffd15c"/><path d="M42 130q18 26 36 0z" fill="#24122f"/><path d="M44 116q5-8 10 0M66 116q5-8 10 0" stroke="#24122f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+animaux:'<g fill="#ffe08a"><ellipse cx="60" cy="140" rx="19" ry="15"/><circle cx="36" cy="121" r="8"/><circle cx="51" cy="109" r="9"/><circle cx="70" cy="109" r="9"/><circle cx="85" cy="121" r="8"/></g>',
+romance:'<path d="M60 162C5 125 30 82 60 108c30-26 55 17 0 54" fill="#ff9ebb"/><path d="M60 162c55-37 30-80 0-54z" fill="#fff" opacity=".35"/>',
+classique:'<path d="M30 160C36 110 66 90 98 86c-4 36-26 60-58 62z" fill="#fff1d6"/><path d="M26 170C40 136 62 112 88 94" stroke="#e8b04b" stroke-width="4" fill="none"/>',
+conte:'<path d="M24 150 30 104l16 18 14-26 14 26 16-18 6 46z" fill="#ffd15c"/><circle cx="60" cy="96" r="6" fill="#fff"/><path d="M24 154h72v9H24z" fill="#fff"/>',
+theatre:'<path d="M18 92h50v32c0 40-50 40-50 0z" fill="#fff1d6"/><path d="M30 128q13 16 26 0M28 110h10m12 0h10" stroke="#24122f" stroke-width="4" fill="none"/><path d="M60 112h46v28c0 36-46 36-46 0z" fill="#ffd15c"/><path d="M71 156q12-14 24 0M70 130h9m10 0h9" stroke="#24122f" stroke-width="4" fill="none"/>',
+poesie:'<path d="M60 168V120" stroke="#cfe6a8" stroke-width="5"/><g fill="#ffd9e6"><circle cx="60" cy="96" r="13"/><circle cx="42" cy="110" r="13"/><circle cx="78" cy="110" r="13"/><circle cx="49" cy="128" r="13"/><circle cx="71" cy="128" r="13"/></g><circle cx="60" cy="114" r="10" fill="#ffd15c"/>',
+doc:'<path d="M44 96a18 18 0 1 1 32 14c-5 6-5 10-5 16H49c0-6 0-10-5-16z" fill="#ffd15c"/><path d="M50 131h20M52 139h16" stroke="#fff" stroke-width="5"/><path d="M60 72V62M26 100H16m88 0h-10M34 76l-8-8m60 8 8-8" stroke="#ffd15c" stroke-width="4"/>',
+album:'<path d="M60 160 30 116c0-38 60-38 60 0z" fill="#ffd15c"/><path d="M60 160 48 114c0-34 24-34 24 0z" fill="#fff"/><path d="M54 162h12v10H54z" fill="#4a2a1a"/>',
+roman:'<path d="M60 108C48 98 32 98 18 102v52c14-4 30-4 42 6 12-10 28-10 42-6v-52c-14-4-30-4-42 6z" fill="#fff1d6"/><path d="M60 108v52" stroke="#7a4d2c" stroke-width="3"/>'};
+$('defs').innerHTML=Object.entries(M).map(([k,v])=>`<symbol id="m-${k}" viewBox="0 0 120 180" overflow="visible">${v}</symbol>`).join('');
+$('vol').innerHTML=[[830,74],[866,100],[902,124],[792,96],[752,116],[938,154],[712,140]].map(([x,y],i)=>`<path d="M${x-15} ${y-7}q9-8 15 4 6-12 15-4" opacity="${i%2?.75:1}"/>`).join('');
+/* ---- Données ---- */
+const csv=t=>{const R=[];let r=[],c='',q=0;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===';'){r.push(c);c=''}else if(h==='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R.filter(x=>x[0]).slice(1)};
+let B=[],R0=[],R=[],pile=load('bf-pile2',[]),view='rayons',gen='',lim=48,env='',fmt='',props=[];
+const cle=b=>b.t+'|'+b.a,get=k=>B.find(b=>cle(b)===k);
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const cov=b=>{const g=G[b.g],c=g[3][b.h%3],m=b.h>>3&1,k=.82+(b.h>>5&3)*.05;return `<span class="cov${b.t.length>42?' l':''}" style="background:${c};--c:${c}"><svg viewBox="0 0 120 180" aria-hidden="true"><g transform="translate(60 ${b.t.length>42?113:106}) scale(${m?-k:k} ${k}) translate(-60 -122)"><use href="#m-${b.g}" width="120" height="180"/></g></svg><b>${esc(b.t)}</b><i>${esc(b.a)}</i>${b.n?'<span class="new">Nouveau</span>':''}</span>`};
+const card=b=>`<button class="bk" data-b="${b.id}" aria-label="${esc(b.t)}${b.a?', '+esc(b.a):''}">${cov(b)}</button>`;
+const melange=(l,s)=>[...l].sort((x,y)=>(hash(s+x.t)-hash(s+y.t)));
+const jour=(()=>{const d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+Math.floor(d.getDate()/7)})();
+const pick=f=>f==='selection'?B.filter(b=>b.r):f==='nouveautes'?B.filter(b=>b.n):f==='courts'?B.filter(b=>/poesie|conte|theatre|album/.test(b.g)):B.filter(b=>b.g===f);
+const grid=(l,vide)=>l.length?`<div class="grid">${l.slice(0,lim).map(card).join('')}</div>${l.length>lim?`<button class="more p" id="more">Afficher la suite (${l.length-lim})</button>`:''}`:`<p class="empty">${vide}</p>`;
+const pb=b=>pile.includes(cle(b))?'Retirer de ma pile':'Ajouter à ma pile';
+const tete=(k,n,s)=>`${G[k]?oi(k):''}<div><h2>${esc(n)}</h2>${s?`<p class="note">${s}</p>`:''}</div>`;
+const ENV=[["M'évader loin",'aventure fantasy sf animaux'],['Trembler un peu','fantastique enquete'],['Rire','humour bd'],['Être touché','reel romance poesie'],['Remonter le temps','histoire classique conte theatre'],['Comprendre le monde','doc reel histoire']],FMT=[['Un roman','aventure fantasy sf enquete fantastique histoire reel humour animaux romance classique roman'],['Des images','bd manga album'],['Quelque chose de court','poesie conte theatre album'],['Peu importe','']];
+function conseil(){let l=B.filter(b=>(!env||ENV[env][1].includes(b.g))&&(!fmt||FMT[fmt][1]===''||FMT[fmt][1].includes(b.g)));if(l.length<3&&fmt)l=B.filter(b=>FMT[fmt][1].includes(b.g));const f=l.filter(b=>b.r);const t=x=>x.sort(()=>Math.random()-.5);props=[...new Set([...t(f).slice(0,2),...t(l)])].slice(0,3)}
+function draw(){
+ $('np').textContent=pile.length;document.querySelectorAll('nav .bt').forEach(a=>a.getAttribute('href')==='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ const home=view==='rayons',q=norm($('q').value.trim());$('hero').hidden=$('hp').hidden=!1,document.querySelector('.ciel').style.visibility=home&&!gen&&!q?'':'hidden',$('hero').hidden=$('hp').hidden=!home||!!gen||!!q;$('tools').hidden=!home;let h='';
+ document.querySelectorAll('#gen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===gen));
+ if(home&&q){const w=q.split(/\s+/),l=B.filter(b=>w.every(x=>b.s.includes(x))&&(!gen||b.g===gen));h=`<section class="ray"><h2>${l.length} titre${l.length>1?'s':''} pour « ${esc($('q').value.trim())} »</h2>${grid(l,'Aucun oiseau n\'a ce titre dans sa sacoche. Vérifie l\'orthographe, ou demande au CDI : le catalogue en ligne n\'est pas complet.')}</section>`}
+ else if(home&&gen){const g=G[gen],l=pick(gen);h=`<section class="ray"><div class="rt">${tete(gen,g[0],`${g[1]}. ${g[2]}`)}</div><p style="margin-top:8px">${l.length} titres, ${g[4]}.</p>${grid(l,'Ce rayon est encore vide.')}</section>`}
+ else if(home)h=R.filter(r=>r.on).map(r=>{const a=pick(r.f),l=melange(a,jour+r.f).slice(0,18);return l.length?`<section class="ray"><div class="rt">${tete(r.f,r.n)}<button class="ar" data-s="-1" aria-label="Précédents">←</button><button class="ar" data-s="1" aria-label="Suivants">→</button>${G[r.f]?`<button data-g="${r.f}">Tout voir</button>`:''}</div><div class="row">${l.map(card).join('')}</div></section>`:''}).join('');
+ else if(view==='pile'){const l=pile.map(get).filter(Boolean);h=`<section class="ray"><h2>Ma pile à lire</h2>${l.length?`<p style="margin-top:6px">Montre cette liste au CDI, les cotes t'aideront à trouver les livres.</p>${grid(l)}<p><button id="cp">Copier ma liste</button></p>`:'<p class="empty">Ta pile est vide. Ouvre un livre qui te plaît et ajoute-le : le pélican s\'occupe du transport.</p>'}</section>`}
+ else if(view==='biblibot'){const ch=(L,v,d)=>`<div class="ch">${L.map((e,i)=>`<button data-${d}="${i}" aria-pressed="${v===String(i)}">${e[0]}</button>`).join('')}</div>`;
+  h=`<section class="bib">${$('hibou').innerHTML}<div><p class="bul">Hou hou ! Moi, c'est Biblibot. Dis-moi ce que tu cherches, je fouille les étagères.</p><h3>De quoi as-tu envie ?</h3>${ch(ENV,env,'e')}<h3>Sous quelle forme ?</h3>${ch(FMT,fmt,'f')}<div class="acts"><button class="s" id="go">Trouve-moi trois livres</button><a class="bt p" href="${BOT}" target="_blank" rel="noopener">Discuter avec Biblibot</a></div>${props.length?`<div class="grid" style="grid-template-columns:repeat(3,minmax(0,170px))">${props.map(card).join('')}</div>`:''}<p class="note" style="margin-top:14px">Les trois livres sont tirés au sort dans les rayons qui te correspondent. La discussion, elle, utilise une intelligence artificielle : elle peut se tromper, et tu n'as pas à lui dire ton nom.</p></div></section>`}
+ else if(view==='messagers')h=`<section class="ray"><h2>Les messagers du CDI</h2><p style="max-width:44em;margin-top:8px">Bien avant les antennes et les câbles, on confiait ses messages à des oiseaux. Ici, chaque rayon a le sien.</p><div class="his"><h2>Petite histoire des nouvelles à plumes</h2><ol><li><b>La plume</b>Pendant plus de mille ans, en Europe, on écrit surtout avec une plume d'oie ou de cygne taillée.</li><li><b>1850</b>Entre Aix-la-Chapelle et Bruxelles, la ligne du télégraphe est coupée en deux. Paul Julius Reuter comble le trou avec des pigeons. Son nom est resté celui d'une agence de presse.</li><li><b>1870</b>Paris est assiégé. Des pigeons y rapportent des milliers de dépêches réduites sur de minuscules films.</li><li><b>2006</b>Un petit oiseau bleu devient le symbole d'un réseau de messages courts, Twitter. Il s'envole en 2023, quand le réseau devient X.</li></ol></div><div class="mes">${Object.entries(G).map(([k,g])=>`<article>${oi(k)}<div><h3>${g[1]}</h3><p>${g[2]}</p><button data-g="${k}" style="margin-top:8px">${g[0]}</button></div></article>`).join('')}</div></section>`;
+ else if(view==='atelier')h=`<section class="ray"><h2>Atelier des rayons</h2><p style="max-width:46em;margin-top:8px">Compose l'accueil : renomme, déplace, masque ou ajoute un rayon. Les changements se voient tout de suite, mais seulement sur cet appareil. Pour les montrer à tous, copie la configuration dans le fichier rayons.csv du site.</p><ul class="at">${R.map((r,i)=>`<li class="${r.on?'':'off'}"><label><input id="r${i}" data-n="${i}" value="${esc(r.n)}" aria-label="Nom du rayon ${i+1}"></label><button data-u="${i}" aria-label="Monter" ${i?'':'disabled'}>↑</button><button data-d="${i}" aria-label="Descendre" ${i<R.length-1?'':'disabled'}>↓</button><button data-o="${i}">${r.on?'Masquer':'Afficher'}</button></li>`).join('')}</ul><form class="nf" id="nf"><label for="nn">Nouveau rayon<input id="nn" required maxlength="60" placeholder="Pour les vacances"></label><label for="nr">Il réunit<select id="nr"><option value="selection">Les livres avec une accroche</option><option value="nouveautes">Les nouveautés</option><option value="courts">Les lectures courtes</option>${Object.entries(G).map(([k,g])=>`<option value="${k}">${g[0]}</option>`).join('')}</select></label><button class="p">Créer le rayon</button></form><div class="acts"><button class="s" id="cc">Copier la configuration</button><button id="rz">Revenir à la version du site</button></div></section>`;
+ $('view').innerHTML=h}
+function fiche(b){const g=G[b.g];$('dlg').innerHTML=`<div class="fi"><div>${cov(b)}</div><div><h2>${esc(b.t)}</h2>${b.a?`<p>${esc(b.a)}</p>`:''}${b.r?`<p>${esc(b.r)}</p>`:''}<p style="margin-top:14px">${b.c?`<span class="cote">${esc(b.c)}</span>`:'Cote à demander au CDI'}</p><p>${g[0]}, ${g[4]}.</p><div class="acts"><button class="p" data-p="${b.id}">${pb(b)}</button><button data-x="1">Fermer</button></div></div></div>`;if(!$('dlg').open)$('dlg').showModal()}
+function livre(t){document.querySelector('.liv')?.remove();const d=document.createElement('div');d.className='liv';d.setAttribute('role','status');d.innerHTML='<div class="pel"></div><span></span>';d.lastChild.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3400)}
+const copie=async(t,b,ok)=>{try{await navigator.clipboard.writeText(t);b.textContent=ok}catch{b.textContent='Copie refusée par le navigateur'}};
+const route=()=>{const v=location.hash.slice(1);view=['pile','biblibot','messagers','atelier'].includes(v)?v:'rayons';lim=48;if(view==='rayons'&&v!=='rayons')gen='';draw()};
+document.addEventListener('click',e=>{if(e.target===$('dlg')){$('dlg').close();return}const t=e.target.closest('button,a.bt,a.logo');if(!t)return;const d=t.dataset;
+ if(t.matches('a[href="#rayons"]')){gen='';$('q').value='';lim=48;if(view==='rayons')draw();return}
+ if(d.b)fiche(B[d.b]);else if(d.x)$('dlg').close();
+ else if(d.p){const b=B[d.p],k=cle(b),had=pile.includes(k);pile=had?pile.filter(x=>x!==k):[...pile,k];save('bf-pile2',pile);$('dlg').close();draw();if(!had)livre('En route vers ta pile !')}
+ else if('g'in d){gen=gen===d.g&&t.closest('#gen')?'':d.g;$('q').value='';lim=48;if(view!=='rayons'){view='rayons';history.replaceState(null,'','#rayons')}draw();$('tools').scrollIntoView()}
+ else if(d.s){const r=t.closest('.ray').querySelector('.row');r.scrollBy({left:d.s*r.clientWidth*.8})}
+ else if(d.e){env=env===d.e?'':d.e;draw()}else if(d.f){fmt=fmt===d.f?'':d.f;draw()}
+ else if(t.id==='go'){conseil();draw()}else if(t.id==='more'){lim+=96;draw()}
+ else if(t.id==='rnd'){const l=B.filter(b=>b.r);if(l.length)fiche(l[Math.random()*l.length|0])}
+ else if(t.id==='film'){$('dlg').innerHTML='<video src="bande-annonce.mp4" poster="affiche.jpg" controls playsinline></video><div class="acts" style="padding:14px"><button data-x="1">Fermer</button></div>';$('dlg').showModal();$('dlg').querySelector('video').play().catch(()=>{})}
+ else if(t.id==='cp')copie(pile.map(get).filter(Boolean).map(b=>`${b.t}${b.a?', '+b.a:''}${b.c?' ('+b.c+')':''}`).join('\n'),t,'Liste copiée');
+ else if(d.u||d.d){const i=+(d.u||d.d),j=i+(d.u?-1:1);[R[i],R[j]]=[R[j],R[i]];save('bf-ray2',R);draw()}
+ else if(d.o){R[d.o].on=R[d.o].on?0:1;save('bf-ray2',R);draw()}
+ else if(t.id==='rz'){R=R0.map(r=>({...r}));try{localStorage.removeItem('bf-ray2')}catch{}draw()}
+ else if(t.id==='cc')copie('nom;source;visible\n'+R.map(r=>`"${r.n.replace(/"/g,'""')}";${r.f};${r.on?'oui':'non'}`).join('\n')+'\n',t,'Configuration copiée')});
+$('dlg').addEventListener('close',()=>$('dlg').querySelector('video')?.pause());
+document.addEventListener('input',e=>{if(e.target.id==='q'){lim=48;draw()}else if(e.target.dataset.n){R[e.target.dataset.n].n=e.target.value;save('bf-ray2',R)}});
+document.addEventListener('submit',e=>{e.preventDefault();const n=$('nn').value.trim();if(!n)return;R.unshift({n,f:$('nr').value,on:1});save('bf-ray2',R);draw()});
+document.addEventListener('keydown',e=>{const r=e.target.closest?.('.row');if(r&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();const n=e.target[e.key==='ArrowLeft'?'previousElementSibling':'nextElementSibling'];if(n){n.focus({preventScroll:true});n.scrollIntoView({inline:'nearest',block:'nearest'})}}});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('claude:export',e=>e.detail.setRows('#view',B.map(b=>({Titre:b.t,Auteur:b.a,Cote:b.c,Rayon:G[b.g][0],Accroche:b.r}))));
+$('gen').innerHTML=Object.entries(G).map(([k,g])=>`<button data-g="${k}" aria-pressed="false">${oi(k)}${g[0]}</button>`).join('');
+Promise.all(['livres.csv','rayons.csv'].map(f=>fetch(f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.text()}))).then(([l,r])=>{
+ B=csv(l).map((x,i)=>({id:i,t:x[0],a:x[1]||'',c:x[2]||'',g:G[x[3]]?x[3]:'roman',r:x[4]||'',n:!!x[5]?.trim(),h:hash(x[0]+x[1])}));B.forEach(b=>b.s=norm(b.t+' '+b.a+' '+b.c+' '+G[b.g][0]));
+ R0=csv(r).map(x=>({n:x[0],f:x[1],on:/oui/i.test(x[2])?1:0}));R=load('bf-ray2',null)||R0.map(x=>({...x}));$('nb').textContent=B.length;route()}).catch(()=>{$('view').innerHTML='<p class="empty">Le catalogue n\'a pas pu être chargé. Recharge la page dans un instant.</p>'});
+}</script></body></html>
