@@ -9,6 +9,9 @@ Aucun compte, aucun nom d'élève : la pile à lire reste sur l'appareil de chac
   `titre ; auteur ; cote ; genre ; accroche ; nouveaute ; couverture` (mettre `x` dans `nouveaute` pour l'étiquette « Nouveau »).
   Avec Excel, enregistrer au format « CSV UTF-8 (délimité par des points-virgules) ».
 - **`rayons.csv`** : les rayons de l'accueil, dans l'ordre. La page `#atelier` du site aide à le composer.
+- **`selections.csv`** : les sélections et parcours (`code ; type ; nom ; intro ; oiseau ; visible`). Type : `selection` ou `parcours`.
+  L'oiseau est un code de genre ; mettre `non` dans `visible` pour en retirer un sans l'effacer.
+- **`etapes.csv`** : les livres de chaque sélection, dans l'ordre (`code ; titre ; mot`). Le titre doit être identique à celui de `livres.csv`.
 - Genres possibles : aventure, fantasy, sf, enquete, fantastique, histoire, manga, bd, reel, humour, animaux,
   romance, classique, conte, theatre, poesie, doc, album, roman.
 
