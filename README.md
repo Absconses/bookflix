@@ -6,10 +6,16 @@ Aucun compte, aucun nom d'élève : la pile à lire reste sur l'appareil de chac
 ## Modifier le site
 
 - **`livres.csv`** : le catalogue, une ligne par livre, colonnes séparées par des points-virgules.
-  `titre ; auteur ; cote ; genre ; accroche ; nouveaute` (mettre `x` dans la dernière pour l'étiquette « Nouveau »).
+  `titre ; auteur ; cote ; genre ; accroche ; nouveaute ; couverture` (mettre `x` dans `nouveaute` pour l'étiquette « Nouveau »).
   Avec Excel, enregistrer au format « CSV UTF-8 (délimité par des points-virgules) ».
 - **`rayons.csv`** : les rayons de l'accueil, dans l'ordre. La page `#atelier` du site aide à le composer.
 - Genres possibles : aventure, fantasy, sf, enquete, fantastique, histoire, manga, bd, reel, humour, animaux,
   romance, classique, conte, theatre, poesie, doc, album, roman.
 
-Les couvertures sont des dessins générés par la page, pas celles des éditeurs.
+## Couvertures
+
+- Dossier `couvertures/` : images du Service Couvertures de la BnF, récupérées le 22 décembre 2026
+  (source : Bibliothèque nationale de France). Le nom du fichier est l'identifiant de la notice.
+- Les autres viennent d'Open Library et sont affichées depuis son site.
+- Sans couverture, ou en vidant la colonne `couverture`, la page en dessine une.
+- Pour en remplacer une : déposer l'image dans `couvertures/` et écrire son chemin dans la colonne.
