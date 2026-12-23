@@ -17,7 +17,7 @@ Aucun compte, aucun nom d'élève : la pile à lire reste sur l'appareil de chac
 
 ## Couvertures
 
-- Dossier `couvertures/` : images du Service Couvertures de la BnF, récupérées le 22 décembre 2026
+- Dossier `couvertures/` : images du Service Couvertures de la BnF, récupérées les 22 et 23 décembre 2026
   (source : Bibliothèque nationale de France). Le nom du fichier est l'identifiant de la notice.
 - Les autres viennent d'Open Library et sont affichées depuis son site.
 - Sans couverture, ou en vidant la colonne `couverture`, la page en dessine une.
