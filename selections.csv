@@ -1,14 +1,16 @@
-﻿code;type;nom;intro;oiseau;visible
-dieux;parcours;Le sentier des dieux;De la BD drôle au grand poème : cinq étapes pour monter jusqu'à l'Olympe sans s'essouffler.;histoire;oui
-detectives;parcours;Apprenti détective;Cinq enquêtes de plus en plus corsées. À la dernière, plus personne n'est innocent.;enquete;oui
-cases;parcours;De la case au roman;Tu lis surtout des BD ? Garde les mêmes héros et passe de l'autre côté : une BD, puis le roman dont elle vient.;bd;oui
-demain;parcours;Demain, peut-être;Six futurs qui ressemblent un peu trop au présent, du plus court au plus vertigineux.;sf;oui
-chevaliers;parcours;La route du Graal;Du petit guide au roman de Chrétien de Troyes, à lire à l'allure de ton cheval.;fantasy;oui
-seul;parcours;Seul au monde;Cinq façons de survivre sans personne. Le premier naufragé n'est même pas en mer.;aventure;oui
-hiver;selection;Quand il neige dehors;Des livres à ouvrir sous une couverture, quand la nuit tombe à cinq heures.;conte;oui
-ecran;selection;Du livre à l'écran;Tu as vu le film ? Le livre en sait toujours un peu plus long.;theatre;oui
-rapide;selection;Une heure devant toi;Des livres courts, à finir presque d'une traite. Courts, mais pas petits.;poesie;oui
-aimepas;selection;Je n'aime pas lire (et alors ?);Personne ne te demande d'aimer « la lecture ». Essaie juste une page de ceux-là.;humour;oui
-infos;selection;Reporters, espions et pigeons;Qui raconte ? D'où le sait-il ? Des histoires où l'information change tout.;doc;oui
-elles;selection;Elles ont pris le large;Pionnières, têtues, drôles ou en colère : elles n'ont pas attendu qu'on les autorise.;reel;oui
-resister;selection;Résister;À quinze ans ou à cinquante, avec une valise, un crayon ou un silence.;classique;oui
+﻿code;type;nom;intro;oiseau;visible;debut;fin
+dieux;parcours;Le sentier des dieux;De la BD drôle au grand poème : cinq étapes pour monter jusqu'à l'Olympe sans s'essouffler.;histoire;oui;;
+detectives;parcours;Apprenti détective;Cinq enquêtes de plus en plus corsées. À la dernière, plus personne n'est innocent.;enquete;oui;;
+cases;parcours;De la case au roman;Tu lis surtout des BD ? Garde les mêmes héros et passe de l'autre côté : une BD, puis le roman dont elle vient.;bd;oui;;
+demain;parcours;Demain, peut-être;Six futurs qui ressemblent un peu trop au présent, du plus court au plus vertigineux.;sf;oui;;
+chevaliers;parcours;La route du Graal;Du petit guide au roman de Chrétien de Troyes, à lire à l'allure de ton cheval.;fantasy;oui;;
+seul;parcours;Seul au monde;Cinq façons de survivre sans personne. Le premier naufragé n'est même pas en mer.;aventure;oui;;
+hiver;selection;Quand il neige dehors;Des livres à ouvrir sous une couverture, quand la nuit tombe à cinq heures.;conte;oui;01/12;28/02
+ecran;selection;Du livre à l'écran;Tu as vu le film ? Le livre en sait toujours un peu plus long.;theatre;oui;;
+rapide;selection;Une heure devant toi;Des livres courts, à finir presque d'une traite. Courts, mais pas petits.;poesie;oui;;
+aimepas;selection;Je n'aime pas lire (et alors ?);Personne ne te demande d'aimer « la lecture ». Essaie juste une page de ceux-là.;humour;oui;;
+infos;selection;Reporters, espions et pigeons;Qui raconte ? D'où le sait-il ? Des histoires où l'information change tout.;doc;oui;15/03;31/03
+elles;selection;Elles ont pris le large;Pionnières, têtues, drôles ou en colère : elles n'ont pas attendu qu'on les autorise.;reel;oui;01/03;14/03
+resister;selection;Résister;À quinze ans ou à cinquante, avec une valise, un crayon ou un silence.;classique;oui;01/05;31/05
+enfance;selection;Grandir, quelle aventure !;Des bêtises, des chagrins et des cabanes. Pour les Nuits de la lecture, on retourne en enfance.;animaux;non;04/01;31/01
+memoire;selection;Se souvenir;Le 27 janvier, on pense aux victimes de la Shoah. Des enfants et des adolescents ont laissé une voix.;reel;non;18/01;05/02
